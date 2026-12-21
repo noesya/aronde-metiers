@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 noesya
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Framework "code": design and maintain accessible, sober and safe
+# sites and applications, with an agent framed by the rules of the art
+# of the French public Web. Contents under CC BY-SA 4.0.
+
+id = "code"
+name = "Code"
+summary = "Un agent de code guidé par NIG, RGAA, RGESN, Opquast et OWASP — local d'abord, repli sur Scaleway."
+description = "Concevoir, retoucher et auditer du code avec un agent qui connaît les règles de l'art : intérêt général, accessibilité, écoconception, qualité Web, sécurité. Les règles sont chargées via la clé « instructions » d'OpenCode ; Scaleway est déclaré pour les chantiers qui débordent du local."
+license = "CC BY-SA 4.0"
+
+[tool]
+id = "opencode"
+
+[tool.params]
+# Absolute paths of the rules, as declared in opencode.json.
+# They follow the documents below (same order, same file names).
+rule_paths = [
+  "{{home}}/.config/opencode/aronde/rules/nig.md",
+  "{{home}}/.config/opencode/aronde/rules/rgaa.md",
+  "{{home}}/.config/opencode/aronde/rules/rgesn.md",
+  "{{home}}/.config/opencode/aronde/rules/opquast.md",
+  "{{home}}/.config/opencode/aronde/rules/owasp.md",
+]
+
+[[tool.documents]]
+title = "NIG — Numérique d'intérêt général"
+path = "rules/nig.md"
+
+[[tool.documents]]
+title = "RGAA — accessibilité"
+path = "rules/rgaa.md"
+
+[[tool.documents]]
+title = "RGESN — écoconception"
+path = "rules/rgesn.md"
+
+[[tool.documents]]
+title = "Opquast — qualité Web"
+path = "rules/opquast.md"
+
+[[tool.documents]]
+title = "OWASP — sécurité"
+path = "rules/owasp.md"

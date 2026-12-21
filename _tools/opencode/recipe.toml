@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 noesya
+# SPDX-License-Identifier: EUPL-1.2
+#
+# OpenCode recipe: the engine only runs what is described here.
+# - carry the framework's rules through the "instructions" key of opencode.json;
+# - declare Scaleway (sovereign European cloud) by merging the existing file, losing neither the content nor the key order;
+# - keep the Scaleway key in the system keychain.
+# The recipe stays generic: no path or template is hardcoded in the engine.
+
+tool = "opencode"
+name = "OpenCode"
+
+description = "Agent de code en ligne de commande : local d'abord, repli sur Scaleway (cloud souverain) pour les chantiers qui débordent du local."
+
+[prerequisite]
+command = "command -v opencode"
+command_windows = "where opencode"
+
+# ---------------------------------------------------------------------------
+# 1. Framework rules, written to the configuration folder.
+#    (documents declared by the framework, "for_each = \"documents\"" loop)
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "rules"
+explanation = "Dépôt des règles métier du cadre dans le dossier de configuration d'OpenCode : elles encadreront l'agent sur chaque chantier (accessibilité, écoconception, sécurité, qualité Web — adaptées au métier, relisables et modifiables)."
+for_each = "documents"
+already = { path = "~/.config/opencode/aronde/{{item.path}}" }
+
+[steps.action]
+type = "file"
+source = "{{item.path}}"
+target = "~/.config/opencode/aronde/{{item.path}}"
+
+# ---------------------------------------------------------------------------
+# 2. Declaring the rules in opencode.json, "instructions" key.
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "instructions"
+explanation = "Déclaration des règles dans opencode.json, via la clé « instructions » : OpenCode les chargera à chaque session comme consignes de travail. Votre fichier est sauvegardé puis fusionné — vos réglages et l'ordre de vos clés sont conservés, rien n'est écrasé."
+already = { command = "grep -qF 'aronde/rules/nig.md' {{home}}/.config/opencode/opencode.json", command_windows = "findstr /C:\"aronde/rules/nig.md\" \"{{home}}\\.config\\opencode\\opencode.json\"" }
+
+[steps.action]
+type = "json_merge"
+source = "templates/instructions.json"
+target = "~/.config/opencode/opencode.json"
+
+# ---------------------------------------------------------------------------
+# 3. Declaring Scaleway (OpenAI-compatible provider, sovereign fallback).
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "scaleway"
+explanation = "Déclaration de Scaleway dans opencode.json — le repli sur cloud souverain quand le local ne suffit pas — avec six modèles au choix (commande /models d'OpenCode) : Qwen 3.6 35B A3B par défaut, sobre et rapide ; Qwen 3.8 27B ; Mistral Medium 3.5, modèle européen ; DeepSeek V4.1 Flash, économique sur les longs chantiers ; GLM 5.3 et Qwen 3.5 397B, les plus puissants pour les chantiers lourds. La fusion ne touche ni vos fournisseurs existants ni l'ordre de vos clés ; la clé d'API n'apparaît pas dans le fichier (seule une référence à la variable d'environnement SCW_SECRET_KEY y figure)."
+# "Already done" probes the last model added to templates/scaleway.json:
+# when the list grows, update it here, so that the new models reach
+# those who installed an older list (the merge only adds what is missing).
+already = { command = "grep -qF '\"qwen3.5-397b-a17b\"' {{home}}/.config/opencode/opencode.json", command_windows = "findstr /C:\"qwen3.5-397b-a17b\" \"{{home}}\\.config\\opencode\\opencode.json\"" }
+
+[steps.action]
+type = "json_merge"
+source = "templates/scaleway.json"
+target = "~/.config/opencode/opencode.json"
+
+# ---------------------------------------------------------------------------
+# 4. Scaleway key in the system keychain.
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "scaleway-key"
+explanation = "La clé Scaleway est conservée dans le trousseau du système, service « aronde », compte « scaleway » — jamais dans un fichier, jamais affichée."
+already = { account = "scaleway" }
+
+[steps.action]
+type = "keychain"
+account = "scaleway"
+label = "Clé secrète Scaleway (SCW_SECRET_KEY) — console Scaleway, section Identifiants API."
+
+# ---------------------------------------------------------------------------
+# 5. Last point, by hand (informational step: nothing to run).
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "usage"
+explanation = "OpenCode lit la clé dans la variable d'environnement SCW_SECRET_KEY. Sur macOS/Linux : « export SCW_SECRET_KEY=… » (la clé se relit dans le trousseau : security find-generic-password -s aronde -a scaleway -w) à placer dans ~/.zshenv, ou « opencode auth login ». Sur Windows : « setx SCW_SECRET_KEY la_clé » dans une invite de commandes. Relancez ensuite « opencode » : les règles sont chargées, Scaleway est déclaré."

@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2026 noesya
+# SPDX-License-Identifier: EUPL-1.2
+#
+# AnythingLLM recipe: the engine only runs what is described here.
+# Creation, through the local API (http://127.0.0.1:3001/api/v1), of a
+# workspace dedicated to the trade, with an instruction and the
+# framework's documents. Authentication by API key (Bearer), kept in
+# the system keychain, service "aronde", account "anythingllm".
+# Everything stays local: documents, vectorization, answers.
+
+tool = "anythingllm"
+name = "AnythingLLM"
+
+description = "Assistant documentaire local : un espace par métier, une consigne, des documents — données et traitements restent sur la machine."
+
+[prerequisite]
+command = "curl -fsS -o /dev/null http://127.0.0.1:3001/"
+command_windows = "curl.exe -fsS -o NUL http://127.0.0.1:3001/"
+
+# ---------------------------------------------------------------------------
+# 1. Local API key, in the system keychain.
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "api-key"
+explanation = "La clé de l'API locale d'AnythingLLM est conservée dans le trousseau du système — jamais dans un fichier, jamais affichée. Elle se crée dans l'application : Réglages → Clé d'API développeur. On vérifie d'abord qu'une clé valide y figure déjà : si c'est le cas, rien ne sera demandé."
+prerequisite = { command = "curl -fsS -o /dev/null http://127.0.0.1:3001/", command_windows = "curl.exe -fsS -o NUL http://127.0.0.1:3001/" }
+already = { command = "curl -fsS -H \"Authorization: Bearer $ARONDE_KEYCHAIN_ANYTHINGLLM\" http://127.0.0.1:3001/api/v1/auth | grep -q '\"authenticated\":true'", command_windows = "curl.exe -fsS -H \"Authorization: Bearer %ARONDE_KEYCHAIN_ANYTHINGLLM%\" http://127.0.0.1:3001/api/v1/auth | findstr /C:true" }
+
+[steps.action]
+type = "keychain"
+account = "anythingllm"
+label = "Clé de l'API développeur d'AnythingLLM (application → Réglages → Clé d'API développeur)."
+
+# ---------------------------------------------------------------------------
+# 2. Workspace dedicated to the trade.
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "workspace"
+explanation = "Création de l'espace de travail « {{workspace_name}} » dans l'instance locale — l'endroit où la consigne et les documents du métier seront déposés. S'il existe déjà, rien ne sera refait."
+
+already = { command = "curl -fsS -H \"Authorization: Bearer $ARONDE_KEYCHAIN_ANYTHINGLLM\" http://127.0.0.1:3001/api/v1/workspaces | grep -qF \"{{workspace_name}}\"", command_windows = "curl.exe -fsS -H \"Authorization: Bearer %ARONDE_KEYCHAIN_ANYTHINGLLM%\" http://127.0.0.1:3001/api/v1/workspaces | findstr /C:\"{{workspace_name}}\"" }
+
+[steps.action]
+type = "request"
+url = "http://127.0.0.1:3001/api/v1/workspace/new"
+method = "POST"
+headers = [
+  "Authorization: Bearer {{keychain:anythingllm}}",
+  "Content-Type: application/json",
+]
+body = "{\"name\": \"{{workspace_name_json}}\"}"
+
+[steps.action.extract]
+from = "workspace/slug"
+into = "slug"
+
+# ---------------------------------------------------------------------------
+# 3. Framework instruction (it frames the assistant's tone and method).
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "instruction"
+explanation = "Dépôt de la consigne du cadre dans l'espace : elle dit à l'assistant qui il sert, comment il répond, et ce qu'il ne doit pas faire. Une marque de la consigne sert de vérification — si elle est déjà en place, on n'y retouche pas."
+
+already = { command = "curl -fsS -H \"Authorization: Bearer $ARONDE_KEYCHAIN_ANYTHINGLLM\" http://127.0.0.1:3001/api/v1/workspace/{{slug}} | grep -qF \"{{instruction_marker}}\"", command_windows = "curl.exe -fsS -H \"Authorization: Bearer %ARONDE_KEYCHAIN_ANYTHINGLLM%\" http://127.0.0.1:3001/api/v1/workspace/{{slug}} | findstr /C:\"{{instruction_marker}}\"" }
+
+[steps.action]
+type = "request"
+url = "http://127.0.0.1:3001/api/v1/workspace/{{slug}}/update"
+method = "POST"
+headers = [
+  "Authorization: Bearer {{keychain:anythingllm}}",
+  "Content-Type: application/json",
+]
+body = "{\"openAiPrompt\": \"{{instruction_json}}\"}"
+
+# ---------------------------------------------------------------------------
+# 4. Framework documents (the trade's methods), uploaded and indexed.
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "documents"
+explanation = "Téléversement des documents du cadre dans l'espace, puis indexation locale (découpage et vectorisation sur la machine) : c'est ce corpus qui permettra à l'assistant de s'appuyer sur les méthodes du métier plutôt que sur sa mémoire générale. Chaque document déjà présent n'est pas retéléversé."
+for_each = "documents"
+
+already = { command = "curl -fsS -H \"Authorization: Bearer $ARONDE_KEYCHAIN_ANYTHINGLLM\" http://127.0.0.1:3001/api/v1/documents | grep -qiF \"{{item.title}}\"", command_windows = "curl.exe -fsS -H \"Authorization: Bearer %ARONDE_KEYCHAIN_ANYTHINGLLM%\" http://127.0.0.1:3001/api/v1/documents | findstr /I /C:\"{{item.title}}\"" }
+
+[steps.action]
+type = "request"
+url = "http://127.0.0.1:3001/api/v1/document/raw-text"
+method = "POST"
+headers = [
+  "Authorization: Bearer {{keychain:anythingllm}}",
+  "Content-Type: application/json",
+]
+body = "{\"textContent\": \"{{item.content_json}}\", \"metadata\": {\"title\": \"{{item.title_json}}\"}, \"addToWorkspaces\": \"{{slug}}\"}"
+
+# ---------------------------------------------------------------------------
+# 5. What remains to do by hand (informational step).
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "usage"
+explanation = "L'espace est prêt dans AnythingLLM : sélectionnez-le dans l'application et posez une première question liée au métier (le LISEZMOI du cadre en donne des exemples). Le premier échange peut être lent : c'est l'indexation locale des documents."

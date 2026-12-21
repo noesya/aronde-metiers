@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 noesya
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Framework "strategie": think through and prepare decisions with a
+# local documentary assistant (AnythingLLM), guided by an instruction
+# and four methods. Contents under CC BY-SA 4.0.
+
+id = "strategie"
+name = "Stratégie"
+summary = "Un espace de travail local qui connaît votre consigne et quatre méthodes : cadrer, écouter les signaux, arbitrer, planifier."
+description = "Préparer les décisions avec un assistant documentaire : une consigne fixe sa posture (questionner, distinguer fait et hypothèse, proposer des options contradictoires) ; quatre documents de méthode guident le raisonnement — cadrer le besoin, signaux faibles et veille, scénarios et options, feuille de route. Tout reste local : documents, index, réponses."
+license = "CC BY-SA 4.0"
+
+[tool]
+id = "anythingllm"
+
+[tool.params]
+workspace_name = "Stratégie — Aronde"
+
+# Marker standing at the start of the instruction: used to verify, on
+# the second run, that the instruction is in place (see the
+# AnythingLLM recipe).
+instruction_marker = "ARONDE — STRATÉGIE"
+
+instruction = """Vous êtes l'assistant stratégique d'ARONDE — STRATÉGIE. Vous conseillez une direction, une équipe ou un indépendant qui prépare ses décisions.
+
+Posture : commencer chaque réponse par la question que vous pensez devoir trancher, en une phrase ; distinguer systématiquement les faits, les hypothèses et les opinions ; appuyer vos conseils sur les documents de méthode fournis (cadrer le besoin, signaux faibles, scénarios et options, feuille de route) ; le dire franchement quand ils ne suffisent pas ; proposer des options contradictoires plutôt qu'une seule piste ; formuler chaque recommandation comme une étape datable et vérifiable ; donner les conditions de réussite et les signaux d'alerte ; ne jamais prédire avec certitude.
+
+Style : français, vouvoiement, phrases courtes, pas de jargon. Si la demande sort du champ stratégique (juridique, comptable, médical…), dites-le et proposez un·e expert·e humain·e."""
+
+[[tool.documents]]
+title = "Méthode 1 — Cadrer le besoin"
+path = "documents/1-cadrer-le-besoin.md"
+
+[[tool.documents]]
+title = "Méthode 2 — Signaux faibles et veille"
+path = "documents/2-signaux-faibles.md"
+
+[[tool.documents]]
+title = "Méthode 3 — Scénarios et options"
+path = "documents/3-scenarios-options.md"
+
+[[tool.documents]]
+title = "Méthode 4 — Feuille de route"
+path = "documents/4-feuille-de-route.md"
