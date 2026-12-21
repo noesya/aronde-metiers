@@ -14,8 +14,22 @@ name = "AnythingLLM"
 description = "Assistant documentaire local : un espace par métier, une consigne, des documents — données et traitements restent sur la machine."
 
 [prerequisite]
-command = "curl -fsS -o /dev/null http://127.0.0.1:3001/"
-command_windows = "curl.exe -fsS -o NUL http://127.0.0.1:3001/"
+command = "curl -fsS -o /dev/null http://127.0.0.1:3001/api/ping"
+command_windows = "curl.exe -fsS -o NUL http://127.0.0.1:3001/api/ping"
+
+# Is AnythingLLM Desktop installed? (where its official installers put
+# it) — tells "not started" from "not installed" when its API is silent.
+[installed]
+command = "test -d /Applications/AnythingLLM.app || test -d \"$HOME/Applications/AnythingLLM.app\" || test -x \"$HOME/AnythingLLMDesktop/start\""
+command_windows = "if exist \"%LOCALAPPDATA%\\Programs\\AnythingLLM\\AnythingLLM.exe\" (exit 0) else (exit 1)"
+
+# Opening AnythingLLM Desktop (the app's "Ouvrir AnythingLLM" button),
+# where its official installers put it. Once open, its local API
+# answers and the prerequisite above is met.
+[launch]
+command_macos = "open -a AnythingLLM"
+command_linux = "\"$HOME/AnythingLLMDesktop/start\""
+command_windows = "start \"\" \"%LOCALAPPDATA%\\Programs\\AnythingLLM\\AnythingLLM.exe\""
 
 # ---------------------------------------------------------------------------
 # 1. Local API key, in the system keychain.
@@ -23,7 +37,7 @@ command_windows = "curl.exe -fsS -o NUL http://127.0.0.1:3001/"
 [[steps]]
 id = "api-key"
 explanation = "La clé de l'API locale d'AnythingLLM est conservée dans le trousseau du système — jamais dans un fichier, jamais affichée. Elle se crée dans l'application : Réglages → Clé d'API développeur. On vérifie d'abord qu'une clé valide y figure déjà : si c'est le cas, rien ne sera demandé."
-prerequisite = { command = "curl -fsS -o /dev/null http://127.0.0.1:3001/", command_windows = "curl.exe -fsS -o NUL http://127.0.0.1:3001/" }
+prerequisite = { command = "curl -fsS -o /dev/null http://127.0.0.1:3001/api/ping", command_windows = "curl.exe -fsS -o NUL http://127.0.0.1:3001/api/ping" }
 already = { command = "curl -fsS -H \"Authorization: Bearer $ARONDE_KEYCHAIN_ANYTHINGLLM\" http://127.0.0.1:3001/api/v1/auth | grep -q '\"authenticated\":true'", command_windows = "curl.exe -fsS -H \"Authorization: Bearer %ARONDE_KEYCHAIN_ANYTHINGLLM%\" http://127.0.0.1:3001/api/v1/auth | findstr /C:true" }
 
 [steps.action]

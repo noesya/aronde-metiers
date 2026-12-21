@@ -16,6 +16,17 @@ description = "Agent de code en ligne de commande : local d'abord, repli sur Sca
 command = "command -v opencode"
 command_windows = "where opencode"
 
+# Installed = found on the PATH, as the prerequisite checks: no separate
+# [installed] check (OpenCode has nothing to start).
+
+# Opening OpenCode (the app's "Ouvrir OpenCode" button): it is a
+# terminal tool, so a terminal window opens with OpenCode running in it.
+# macOS asks once to let Aronde drive the Terminal app.
+[launch]
+command_macos = "osascript -e 'tell application \"Terminal\"' -e 'activate' -e 'do script \"opencode\"' -e 'end tell'"
+command_linux = "if command -v x-terminal-emulator >/dev/null; then x-terminal-emulator -e opencode; elif command -v gnome-terminal >/dev/null; then gnome-terminal -- opencode; elif command -v konsole >/dev/null; then konsole -e opencode; else xterm -e opencode; fi"
+command_windows = "start \"OpenCode\" cmd /k opencode"
+
 # ---------------------------------------------------------------------------
 # 1. Framework rules, written to the configuration folder.
 #    (documents declared by the framework, "for_each = \"documents\"" loop)
