@@ -5,7 +5,7 @@
 
 Le savoir-faire métier d'[Aronde](https://github.com/noesya/aronde) : un dossier par métier (consigne, méthodes, règles, fiche pédagogique), et les recettes qui installent et règlent les outils d'IA correspondants.
 
-Aronde télécharge ce dépôt au premier lancement dans `~/.aronde/metiers`, puis vérifie au plus une fois par jour si `main` a bougé : **ce qui est poussé sur `main` arrive chez tout le monde au lancement suivant**, sans nouvelle version du binaire.
+Aronde télécharge ce dépôt au premier lancement dans `~/.aronde/metiers`, puis vérifie à chaque ouverture de l'app si `main` a bougé : **ce qui est poussé sur `main` arrive chez tout le monde au lancement suivant**, sans nouvelle version du binaire.
 
 ## Métiers
 
