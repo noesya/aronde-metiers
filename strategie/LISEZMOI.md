@@ -10,7 +10,7 @@ Ce cadre crée, dans votre AnythingLLM **local**, un espace de travail « Strat�
 1. **Clé de l'API locale** — conservée dans le trousseau du système (jamais dans un fichier, jamais affichée). Créez-la d'abord dans l'application : Réglages → Clé d'API développeur.
 2. **Espace de travail** — « Stratégie — Aronde » est créé par l'API locale ; s'il existe déjà, rien ne sera refait.
 3. **Consigne** — elle fixe la posture de l'assistant : partir d'une question claire, distinguer faits/hypothèses/opinions, proposer des options contradictoires, formuler des étapes datables, dire quand il ne sait pas.
-4. **Quatre méthodes en documents** — cadrer le besoin, signaux faibles et veille, scénarios et options, feuille de route. Elles sont téléversées et indexées localement : l'assistant s'y réfère plutôt qu'à sa mémoire générale. À vous de les adapter (fichiers Markdown dans le dossier du cadre, puis `aronde install strategie` : seules les méthodes modifiées seront retéléversées après suppression de l'ancienne version dans l'application).
+4. **Quatre méthodes en documents** — cadrer le besoin, signaux faibles et veille, scénarios et options, feuille de route. Elles sont téléversées et indexées localement : l'assistant s'y réfère plutôt qu'à sa mémoire générale. À vous de les adapter (fichiers Markdown dans le dossier du cadre, puis « Installer » dans Aronde : seules les méthodes modifiées seront retéléversées après suppression de l'ancienne version dans l'application).
 
 ## Bien poser les questions
 
@@ -28,8 +28,8 @@ L'assistant vaut ce que la question vaut. Exemples de départ :
 
 ## Vérifier, revenir en arrière
 
-- `aronde check strategie` — état du cadre, étape par étape.
-- `aronde install strategie` — un deuxième passage ne fait rien.
+- Dans Aronde, l'état du métier s'affiche sur sa carte ; « Vérifier à nouveau » le recalcule.
+- Relancer « Installer » ne refait rien de ce qui est déjà en place : seul ce qui manque est fait.
 - Journal des actions : `~/.aronde/journal/`.
 - Pour retirer le cadre : supprimez l'espace dans AnythingLLM, la clé d'API du trousseau (`security delete-generic-password -s aronde -a anythingllm` sur macOS) et les documents dans l'application.
 

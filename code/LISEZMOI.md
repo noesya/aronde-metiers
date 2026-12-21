@@ -55,8 +55,8 @@ Les petites demandes redirigent vers le niveau supérieur quand elles débordent
 
 ## Vérifier, revenir en arrière
 
-- `aronde check code` — état du cadre, étape par étape.
-- `aronde install code` — un deuxième passage ne fait rien ; il ne refait que ce qui manque.
+- Dans Aronde, l'état du métier s'affiche sur sa carte ; « Vérifier à nouveau » le recalcule.
+- Relancer « Installer » ne refait rien de ce qui est déjà en place : seul ce qui manque est fait.
 - Toute sauvegarde est un voisin du fichier modifié, suffixé `.aronde-<horodatage>`. Le journal de chaque action est dans `~/.aronde/journal/`.
 - Pour retirer le cadre : supprimez `~/.config/opencode/aronde/`, la clé « instructions » et le fournisseur « scaleway » de `opencode.json`, et la clé du trousseau (`security delete-generic-password -s aronde -a scaleway`).
 

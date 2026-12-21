@@ -3,7 +3,7 @@
 
 # Aronde — métiers
 
-Le savoir-faire métier d'[Aronde](https://codeberg.org/noesya/aronde) : un dossier par métier (consigne, méthodes, règles, fiche pédagogique), et les recettes qui installent et règlent les outils d'IA correspondants.
+Le savoir-faire métier d'[Aronde](https://github.org/noesya/aronde) : un dossier par métier (consigne, méthodes, règles, fiche pédagogique), et les recettes qui installent et règlent les outils d'IA correspondants.
 
 Aronde télécharge ce dépôt au premier lancement dans `~/.aronde/metiers`, puis vérifie au plus une fois par jour si `main` a bougé : **ce qui est poussé sur `main` arrive chez tout le monde au lancement suivant**, sans nouvelle version du binaire.
 
@@ -18,7 +18,7 @@ Aronde télécharge ce dépôt au premier lancement dans `~/.aronde/metiers`, pu
 
 ```
 <métier>/framework.toml      le cadre : outil, paramètres, consigne, liste des documents
-<métier>/LISEZMOI.md         fiche pédagogique (aronde read <métier>)
+<métier>/LISEZMOI.md         fiche pédagogique (« Découvrir » dans l'app)
 <métier>/documents|rules/    contenus en Markdown
 _tools/<outil>/recipe.toml   recette de l'outil : étapes vérifiables, expliquées en français
 _tools/<outil>/templates/    modèles de fusion (JSON)
@@ -26,7 +26,7 @@ _tools/<outil>/templates/    modèles de fusion (JSON)
 
 Les dossiers techniques commencent par `_` (`_tools/`) : ils ne sont jamais pris pour des métiers. Un dossier métier n'est proposé par Aronde que s'il contient un `framework.toml` : un métier en cours d'écriture peut vivre ici avec son seul `LISEZMOI.md`.
 
-Formats et sémantique du moteur : [spécification](https://codeberg.org/noesya/aronde/src/branch/main/docs/specification.md).
+Formats et sémantique du moteur : [spécification](https://github.org/noesya/aronde/src/branch/main/docs/specification.md).
 
 ## Contribuer
 
