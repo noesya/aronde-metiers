@@ -3,7 +3,7 @@
 
 # Code — fiche pédagogique
 
-Ce cadre équipe OpenCode d'un agent de code qui connaît les règles de l'art du Web public français. Il travaille **en local d'abord** ; pour les gros chantiers, il peut repartir sur **Scaleway**, un cloud souverain européen. Vos données ne quittent la machine que si vous le décidez.
+Ce cadre équipe [OpenCode Desktop](https://opencode.ai/download), l'app de bureau d'OpenCode, d'un agent de code qui connaît les règles de l'art du Web public français. Il travaille **en local d'abord** ; pour les gros chantiers, il peut repartir sur **Scaleway**, un cloud souverain européen. Vos données ne quittent la machine que si vous le décidez.
 
 ## Ce que fait Aronde pour ce cadre
 
@@ -11,17 +11,13 @@ Ce cadre équipe OpenCode d'un agent de code qui connaît les règles de l'art d
 2. **Clé « instructions »** — `opencode.json` reçoit le chemin de ces règles : OpenCode les charge comme consignes à chaque session. Votre fichier n'est pas écrasé : il est **sauvegardé** puis **fusionné**, vos réglages et l'ordre de vos clés sont conservés.
 3. **Scaleway déclaré** — le fournisseur souverain est ajouté à `opencode.json` (compatible OpenAI), avec six modèles au choix (voir plus bas). La clé n'apparaît pas dans le fichier : seule une référence à la variable `SCW_SECRET_KEY` y figure.
 4. **Clé Scaleway au trousseau** — votre clé d'API Scaleway vit dans le trousseau du système (service « aronde », compte « scaleway »), jamais dans un fichier ni dans l'historique du shell.
-5. **Dernier point à la main** — OpenCode lit la clé dans `SCW_SECRET_KEY`. Sur macOS :
+5. **Clé transmise à OpenCode** (macOS) — une ligne ajoutée à la fin de `~/.zshenv` relit la clé dans le trousseau à chaque démarrage : OpenCode la trouve dans `SCW_SECRET_KEY`. La clé elle-même n'est jamais écrite dans ce fichier. Sous Windows et Linux, ce point reste à faire à la main : définissez la variable d'environnement `SCW_SECRET_KEY` avec votre clé.
 
-   ```sh
-   export SCW_SECRET_KEY="$(security find-generic-password -s aronde -a scaleway -w)"
-   ```
-
-   à placer dans `~/.zshenv` (ou lancez `opencode auth login`). Puis relancez `opencode` : les règles sont chargées, Scaleway est déclarée.
+Ouvrez ensuite OpenCode avec le bouton « Ouvrir OpenCode » d'Aronde (s'il était déjà ouvert, quittez-le puis rouvrez-le) : les règles sont chargées, Scaleway est déclaré.
 
 ## Modèles Scaleway
 
-Choisissez le modèle dans OpenCode avec la commande `/models`. Tous sont servis par Scaleway en France, savent piloter les outils de l'agent (lire, modifier, lancer des commandes) et sont publiés en poids ouverts.
+Choisissez le modèle dans le sélecteur de modèles d'OpenCode. Tous sont servis par Scaleway en France, savent piloter les outils de l'agent (lire, modifier, lancer des commandes) et sont publiés en poids ouverts.
 
 | Modèle | Pour quoi | Contexte / sortie |
 |---|---|---|

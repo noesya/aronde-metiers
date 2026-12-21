@@ -1,31 +1,32 @@
 # SPDX-FileCopyrightText: 2026 noesya
 # SPDX-License-Identifier: EUPL-1.2
 #
-# OpenCode recipe: the engine only runs what is described here.
+# OpenCode recipe (OpenCode Desktop): the engine only runs what is described here.
 # - carry the framework's rules through the "instructions" key of opencode.json;
 # - declare Scaleway (sovereign European cloud) by merging the existing file, losing neither the content nor the key order;
-# - keep the Scaleway key in the system keychain.
+# - keep the Scaleway key in the system keychain, and hand it to OpenCode
+#   through the environment of the session (macOS).
 # The recipe stays generic: no path or template is hardcoded in the engine.
 
 tool = "opencode"
 name = "OpenCode"
 
-description = "Agent de code en ligne de commande : local d'abord, repli sur Scaleway (cloud souverain) pour les chantiers qui débordent du local."
+description = "Agent de code dans une app de bureau (OpenCode Desktop) : local d'abord, repli sur Scaleway (cloud souverain) pour les chantiers qui débordent du local."
 
+# OpenCode Desktop must be installed (https://opencode.ai/download). It
+# reads the same configuration as the command line (~/.config/opencode),
+# so it does not need to be open for the steps below.
+# Windows and Linux paths: where its installers are expected to put it
+# (not yet checked on those systems).
 [prerequisite]
-command = "command -v opencode"
-command_windows = "where opencode"
+command = "test -d /Applications/OpenCode.app || test -d \"$HOME/Applications/OpenCode.app\" || command -v opencode-desktop >/dev/null || ls /usr/share/applications \"$HOME/.local/share/applications\" 2>/dev/null | grep -qi opencode"
+command_windows = "if exist \"%LOCALAPPDATA%\\OpenCode\\OpenCode.exe\" (exit 0) else (exit 1)"
 
-# Installed = found on the PATH, as the prerequisite checks: no separate
-# [installed] check (OpenCode has nothing to start).
-
-# Opening OpenCode (the app's "Ouvrir OpenCode" button): it is a
-# terminal tool, so a terminal window opens with OpenCode running in it.
-# macOS asks once to let Aronde drive the Terminal app.
+# Opening OpenCode Desktop (the app's "Ouvrir OpenCode" button).
 [launch]
-command_macos = "osascript -e 'tell application \"Terminal\"' -e 'activate' -e 'do script \"opencode\"' -e 'end tell'"
-command_linux = "if command -v x-terminal-emulator >/dev/null; then x-terminal-emulator -e opencode; elif command -v gnome-terminal >/dev/null; then gnome-terminal -- opencode; elif command -v konsole >/dev/null; then konsole -e opencode; else xterm -e opencode; fi"
-command_windows = "start \"OpenCode\" cmd /k opencode"
+command_macos = "open -a OpenCode"
+command_linux = "if command -v opencode-desktop >/dev/null; then opencode-desktop; else gtk-launch \"$(basename \"$(ls /usr/share/applications/*[Oo]pen[Cc]ode*.desktop \"$HOME\"/.local/share/applications/*[Oo]pen[Cc]ode*.desktop 2>/dev/null | head -1)\" .desktop)\"; fi"
+command_windows = "start \"\" \"%LOCALAPPDATA%\\OpenCode\\OpenCode.exe\""
 
 # ---------------------------------------------------------------------------
 # 1. Framework rules, written to the configuration folder.
@@ -60,7 +61,7 @@ target = "~/.config/opencode/opencode.json"
 # ---------------------------------------------------------------------------
 [[steps]]
 id = "scaleway"
-explanation = "Déclaration de Scaleway dans opencode.json — le repli sur cloud souverain quand le local ne suffit pas — avec six modèles au choix (commande /models d'OpenCode) : Qwen 3.6 35B A3B par défaut, sobre et rapide ; Qwen 3.8 27B ; Mistral Medium 3.5, modèle européen ; DeepSeek V4.1 Flash, économique sur les longs chantiers ; GLM 5.3 et Qwen 3.5 397B, les plus puissants pour les chantiers lourds. La fusion ne touche ni vos fournisseurs existants ni l'ordre de vos clés ; la clé d'API n'apparaît pas dans le fichier (seule une référence à la variable d'environnement SCW_SECRET_KEY y figure)."
+explanation = "Déclaration de Scaleway dans opencode.json — le repli sur cloud souverain quand le local ne suffit pas — avec six modèles au choix (sélecteur de modèles d'OpenCode) : Qwen 3.6 35B A3B par défaut, sobre et rapide ; Qwen 3.8 27B ; Mistral Medium 3.5, modèle européen ; DeepSeek V4.1 Flash, économique sur les longs chantiers ; GLM 5.3 et Qwen 3.5 397B, les plus puissants pour les chantiers lourds. La fusion ne touche ni vos fournisseurs existants ni l'ordre de vos clés ; la clé d'API n'apparaît pas dans le fichier (seule une référence à la variable d'environnement SCW_SECRET_KEY y figure)."
 # "Already done" probes the last model added to templates/scaleway.json:
 # when the list grows, update it here, so that the new models reach
 # those who installed an older list (the merge only adds what is missing).
@@ -85,8 +86,24 @@ account = "scaleway"
 label = "Clé secrète Scaleway (SCW_SECRET_KEY) — console Scaleway, section Identifiants API."
 
 # ---------------------------------------------------------------------------
-# 5. Last point, by hand (informational step: nothing to run).
+# 5. The key reaches OpenCode (macOS): OpenCode Desktop starts its
+#    server with the environment of the login shell, so one line in
+#    ~/.zshenv exports SCW_SECRET_KEY, read from the keychain at each
+#    start. The key itself never lands in the file.
+# ---------------------------------------------------------------------------
+[[steps]]
+id = "scaleway-env"
+only_if = "macos"
+explanation = "Pour qu'OpenCode trouve la clé Scaleway, une ligne est ajoutée à la fin de votre fichier ~/.zshenv : elle relit la clé dans le trousseau à chaque démarrage. La clé elle-même n'est jamais écrite dans ce fichier, et une copie de sauvegarde du fichier est faite avant. Si la ligne est déjà là, rien n'est refait."
+already = { command = "grep -qF 'find-generic-password -s aronde -a scaleway' \"$HOME/.zshenv\"" }
+
+[steps.action]
+type = "command"
+command = "if [ -f \"$HOME/.zshenv\" ]; then cp \"$HOME/.zshenv\" \"$HOME/.zshenv.aronde-$(date +%Y-%m-%d-%H%M%S)\"; fi; printf '\\n# Aronde : clé Scaleway pour OpenCode, lue dans le trousseau\\nexport SCW_SECRET_KEY=\"$(security find-generic-password -s aronde -a scaleway -w 2>/dev/null)\"\\n' >> \"$HOME/.zshenv\""
+
+# ---------------------------------------------------------------------------
+# 6. Last point (informational step: nothing to run).
 # ---------------------------------------------------------------------------
 [[steps]]
 id = "usage"
-explanation = "OpenCode lit la clé dans la variable d'environnement SCW_SECRET_KEY. Sur macOS/Linux : « export SCW_SECRET_KEY=… » (la clé se relit dans le trousseau : security find-generic-password -s aronde -a scaleway -w) à placer dans ~/.zshenv, ou « opencode auth login ». Sur Windows : « setx SCW_SECRET_KEY la_clé » dans une invite de commandes. Relancez ensuite « opencode » : les règles sont chargées, Scaleway est déclaré."
+explanation = "C'est prêt. Ouvrez OpenCode avec le bouton « Ouvrir OpenCode » (s'il était déjà ouvert, quittez-le puis rouvrez-le) : les règles sont chargées et les modèles Scaleway apparaissent dans le choix des modèles. Sous Windows et Linux, la clé n'est pas encore transmise automatiquement : définissez la variable d'environnement SCW_SECRET_KEY avec votre clé Scaleway."
