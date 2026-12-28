@@ -7,7 +7,7 @@
 
 Les principes de l'action publique numérique (DINUM) : un service numérique d'intérêt général sert d'abord ses usagers, pas ses concepteurs. Ils guident les arbitrages quand plusieurs solutions sont possibles.
 
-Référence : <https://numerique.gouv.fr>
+Référence : <[https://numerique.gouv.fr](https://www.numeriqueinteretgeneral.org/nig-1-1/)>
 
 ## Règles pour l'agent
 
