@@ -5,9 +5,59 @@
 
 ## À quoi ça sert
 
-Les principes de l'action publique numérique (DINUM) : un service numérique d'intérêt général sert d'abord ses usagers, pas ses concepteurs. Ils guident les arbitrages quand plusieurs solutions sont possibles.
 
 Référence : [numeriqueinteretgeneral.org/nig-1-1](https://www.numeriqueinteretgeneral.org/nig-1-1/)
+
+## Piliers
+
+### Justes fins
+Le numérique doit servir de justes fins
+
+- 1.1 Besoins réels
+- 1.2 Au dessus du plancher social
+- 1.3 En dessous des plafonds environnementaux
+
+### Juste place
+Le numérique doit rester à sa place
+
+- 2.1 Possibilité d’appropriation
+- 2.2 Liberté d’attention
+- 2.3 Droit à la non connexion
+
+### Démocratie
+Le numérique doit être décidé démocratiquement
+
+- 3.1 Transparence
+- 3.2 Logiciel libre
+- 3.3 Gouvernance compatible
+
+### Respect de la loi
+Le numérique doit respecter la loi
+
+- 4.1 Respect du droit du travail
+- 4.2 Paiement de l’impôt
+- 4.3 Consentement
+
+### Respect des personnes
+Le numérique doit respecter les personnes
+
+- 5.1 Accessibilité
+- 5.2 Simplicité
+- 5.3 Honnêteté
+
+### Soin
+Le numérique doit être fabriqué avec soin
+
+- 6.1 Utilisabilité
+- 6.2 Beauté
+- 6.3 Frugalité
+
+### Souveraineté
+Le numérique doit être résilient
+
+- 7.1 Hébergement physique en France ou en Europe
+- 7.2 Hébergement juridique en France ou en Europe
+- 7.3 Infrastructure et application sécurisées
 
 ## Règles pour l'agent
 
