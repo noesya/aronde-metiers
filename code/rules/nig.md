@@ -5,6 +5,7 @@
 
 ## À quoi ça sert
 
+Le cadre de référence NIG 1.1 permet d'introduire de la démocratie technique afin de définir si un service sert, ou non, l'intérêt général.
 
 Référence : [numeriqueinteretgeneral.org/nig-1-1](https://www.numeriqueinteretgeneral.org/nig-1-1/)
 
